@@ -1,168 +1,194 @@
-# 🛒 Nền tảng Thương mại Điện Tử Laravel
+# 🛒 laravel-ecommerce
 
-Dự án thương mại điện tử **laravel-ecommerce** được xây dựng bằng **Laravel 12** và **Inertia.js (Vue 3)**. Mục tiêu chính là loại bỏ mọi logic cứng nhắc và đưa toàn bộ cấu hình quản trị vào dashboard: dữ liệu, sản phẩm, đơn hàng, ưu đãi và thiết lập hiển thị đều có thể thay đổi mà không cần chỉnh sửa code.
+`laravel-ecommerce` là dự án thương mại điện tử bán giày và sneaker được xây dựng bằng **Laravel 12** và **Inertia.js (Vue 3)**. Mục tiêu của dự án là tạo ra một nền tảng bán giày không cứng nhắc, toàn bộ logic nghiệp vụ tập trung tại Service class và phần cấu hình quản trị được điều chỉnh qua dashboard.
 
 ---
 
 ## Giới thiệu ngắn gọn
 
-Laravel-ecommerce vận hành theo nguyên lý **zero hardcoded logic**. Tất cả cấu hình quản trị và nội dung hiển thị được lưu trữ trong cơ sở dữ liệu và điều khiển qua giao diện admin. Điều này giúp:
+Dự án này vận hành theo nguyên lý **zero hardcoded logic**. Các quy tắc hiển thị, quản lý sản phẩm, đơn hàng, khách hàng và coupon đều được điều hành qua admin dashboard. Điều này giúp:
 
-- Giảm sự phụ thuộc vào code khi mở rộng tính năng.
-- Cho phép thay đổi layout, thông tin sản phẩm, coupon, cài đặt vận chuyển mà không deploy lại.
-- Tạo ra một hệ thống quản trị toàn diện và linh hoạt.
+- Giảm tối đa code cố định trong controller và view.
+- Cho phép thay đổi hành vi cửa hàng mà không phải deploy lại nhiều lần.
+- Tập trung business logic vào các service riêng biệt để dễ bảo trì và kiểm thử.
 
 ---
 
 ## Công nghệ sử dụng
 
-- Backend: **Laravel 12**
-- Frontend: **Inertia.js + Vue 3**
-- CSS: **Tailwind CSS**
-- Database: **MySQL**
-- Cache/Queue: **Redis**
-- Build tool: **Vite**
-- Kiểm thử: **PHPUnit**
-- CI/CD: **GitHub Actions**
+- **Laravel 12**
+- **Inertia.js** với **Vue 3**
+- **Tailwind CSS v4**
+- **Vite**
+- **MySQL** (production / dev)
+- **Redis** (cache/queue/session)
+- **PHPUnit**
+- **GitHub Actions** (khuyến nghị cho CI/CD)
 
 ---
 
 ## Kiến trúc hệ thống
 
-Dự án được tổ chức theo mô hình rõ ràng, tách biệt giữa controller, service, model và cấu hình.
+Dự án được tổ chức theo kiến trúc Laravel chuẩn, với tách biệt rõ giữa controller, service và model.
 
 ### Cây thư mục chính
 
-- `app/Http/Controllers` — quản lý request/response, phân tách controller cho frontend và admin.
-- `app/Http/Middleware` — kiểm tra phân quyền, xác thực, bảo mật route.
-- `app/Models` — model dữ liệu: `Product`, `Category`, `Brand`, `Order`, `User`, `Coupon`, `HomeSetting`.
-- `app/Services` — chứa logic nghiệp vụ chuyên biệt, không để business logic trong controller.
-- `resources/js/Pages` — trang Vue của ứng dụng người dùng và admin.
+- `app/Http/Controllers` — xử lý request, điều phối dịch vụ và trả về Inertia response.
+- `app/Http/Middleware` — phân quyền, kiểm tra đăng nhập, bảo vệ admin route.
+- `app/Models` — định nghĩa dữ liệu: `Product`, `Category`, `Brand`, `Order`, `OrderItem`, `Cart`, `Coupon`, `HomeSetting`, `User`, v.v.
+- `app/Services` — chứa logic nghiệp vụ: `CartService`, `CustomerService`, `AnalyticsService`.
+- `resources/js/Pages` — trang Vue cho người dùng và admin.
 - `resources/js/Layouts` — bố cục chung cho guest, auth, admin.
-- `database/seeders` — khởi tạo dữ liệu demo, khách hàng mẫu, sản phẩm mẫu.
+- `database/seeders` — tạo dữ liệu mẫu cho phát triển và demo.
 
 ### Vai trò chính
 
-- `Services`: xử lý nghiệp vụ như giỏ hàng, thanh toán, đồng bộ đơn hàng, quản lý trạng thái.
-- `Admin Controllers`: cấu hình dashboard, điều khiển data table, cập nhật cài đặt động.
-- `Middleware`: quản lý quyền truy cập, giới hạn guest, chuyển hướng auth.
+- `Services`: xử lý logic giỏ hàng, coupon, tổng tiền, thống kê khách hàng.
+- `Admin Controllers`: điều hành dashboard, quản lý sản phẩm, đơn hàng, khách hàng, analytics.
+- `Middleware`: phân quyền `auth`, `verified`, `admin`, bảo vệ truy cập dashboard.
 
 ---
 
 ## Bảng điều khiển quản trị
 
-Dashboard admin trong laravel-ecommerce hỗ trợ quản trị toàn diện trên các module chính sau:
+Admin dashboard của `laravel-ecommerce` hỗ trợ nhiều module quản trị:
 
 | Module | Chức năng chính |
 |---|---|
-| Tổng quan | Báo cáo doanh thu, đơn hàng, khách hàng, số liệu KPI |
-| Sản phẩm | Quản lý sản phẩm, danh mục, thương hiệu, thuộc tính size/color |
-| Đơn hàng | Xem đơn, cập nhật trạng thái, xử lý logistic |
-| Khách hàng & VIP | Quản lý tài khoản, phân quyền, nhóm khách hàng |
-| Kho hàng | Quản lý tồn kho, cập nhật số lượng, đồng bộ biến động |
-| Phân tích | Báo cáo bán chạy, doanh thu theo thời gian, analytics cơ bản |
-| Cài đặt | Cấu hình cửa hàng, logo, tiền tệ, thiết lập thông tin hiển thị |
+| Dashboard | Báo cáo KPI, doanh thu, đơn hàng, khách hàng hoạt động |
+| Home Content | Quản lý nội dung homepage, hero banner và sản phẩm nổi bật |
+| Sản phẩm | Tạo/sửa/xóa sản phẩm, quản lý danh mục và thương hiệu |
+| Đơn hàng | Xem danh sách đơn, cập nhật trạng thái, xử lý đơn hàng |
+| Khách hàng & VIP | Quản lý khách, lọc VIP, cấm/mở cấm |
+| Kho hàng | Quản lý tồn kho, cập nhật stock và trạng thái |
+| Phân tích | Báo cáo doanh thu, đơn hàng, sản phẩm bán chạy |
+| Cài đặt | Cấu hình cửa hàng, logo, tiền tệ, thông tin hiển thị |
+| Tin nhắn | Quản lý hội thoại hỗ trợ nội bộ |
 
 ---
 
-## Trải nghiệm người dùng & Tối ưu chuyển đổi (CRO)
+## Trải nghiệm người dùng & tối ưu chuyển đổi (CRO)
 
-laravel-ecommerce được thiết kế để tăng chuyển đổi với các tính năng sau:
+`laravel-ecommerce` là trang thương mại điện tử bán giày/sneaker, hướng đến chuyển đổi cao với các yếu tố sau:
 
-- Giỏ hàng thông minh tự động cập nhật giá, mã coupon và miễn phí vận chuyển.
-- Tiến trình mua sắm rõ ràng với các bước checkout tối ưu.
-- Hỗ trợ wishlist/ yêu thích sản phẩm (nếu đã triển khai) giúp lưu lại sản phẩm tiềm năng.
-- Coupon linh hoạt: giảm giá theo phần trăm hoặc giá trị cố định.
-- Form đăng nhập/đăng ký và thanh toán gọn nhẹ, hỗ trợ khách mua hàng nhanh.
+- Giỏ hàng thông minh, tự động cập nhật tổng tiền và coupon.
+- Tiến trình thanh toán rõ ràng, tập trung vào trải nghiệm đơn giản.
+- Hỗ trợ yêu thích / favorite sản phẩm để khách lưu lại lựa chọn.
+- Coupon linh hoạt, tương thích cả giảm giá phần trăm và giá trị cố định.
+- Thanh toán nhanh cho khách hoặc người dùng đã đăng nhập.
 
 ---
 
 ## Luồng dữ liệu từ Giỏ hàng đến Đơn hàng
 
-Dòng dữ liệu chính đi qua các bước sau:
+Checkout được thiết kế theo quy trình an toàn:
 
-1. Người dùng thêm sản phẩm vào giỏ hàng.
-2. Logic `CartService` xử lý số lượng, màu sắc, size và tổng tiền.
-3. Tại checkout, hệ thống sử dụng `DB::transaction` để thực thi toàn bộ quy trình thanh toán.
-4. Với `lockForUpdate`, mỗi bản ghi tồn kho được khóa trước khi cập nhật để tránh bán quá số lượng.
-5. Nếu thành công, đơn hàng được ghi vào bảng `orders` và `order_items`.
-6. Nếu lỗi xảy ra, transaction rollback để giữ dữ liệu nguyên vẹn.
+1. Khách/đăng nhập thêm sản phẩm vào giỏ hàng.
+2. `CartService` xử lý giỏ hàng, coupon, phí vận chuyển và tổng tiền.
+3. Tại bước checkout, `CheckoutController` bắt đầu `DB::beginTransaction()`.
+4. Với `lockForUpdate`, mỗi sản phẩm trong giỏ được khóa để đảm bảo không bị tranh chấp khi trừ stock.
+5. Ghi đơn vào `orders`, thêm từng dòng vào `order_items` và giảm `stock` sản phẩm.
+6. Xóa giỏ hàng hiện tại và gửi thông báo cho admin nếu thành công.
+7. Nếu có lỗi, `DB::rollBack()` sẽ khôi phục toàn bộ giao dịch.
 
-> Mục tiêu: đảm bảo checkout an toàn, nhất quán và tránh race condition khi nhiều đơn cùng thao tác tồn kho.
+> `DB::transaction` và `lockForUpdate` là điểm then chốt để đảm bảo consistency khi nhiều người cùng mua sản phẩm.
 
 ---
 
-## Xác thực & Phân quyền
+## Xác thực & phân quyền
 
-Dự án dùng middleware stack để phân quyền rõ ràng:
+Hệ thống bảo mật dựa trên middleware và route group:
 
-- `auth` — bảo vệ route cho người dùng đã đăng nhập.
-- `guest` — cho phép truy cập trang đăng ký/đăng nhập.
-- `admin` — bảo vệ dashboard quản trị.
-- Middleware bổ sung có thể kiểm tra role, trạng thái người dùng hoặc quyền VIP.
+- `auth` — bảo vệ route người dùng.
+- `guest` — cho phép truy cập trang đăng nhập/đăng ký.
+- `verified` — áp dụng với dashboard nếu cần xác minh email.
+- `admin` — `AdminMiddleware` chỉ cho phép user có `role === 'admin'` truy cập admin.
 
-Guest access được thiết kế để khách vẫn xem sản phẩm, thêm giỏ hàng và khởi tạo thanh toán trước khi đăng nhập nếu cần.
+Guest vẫn có thể xem sản phẩm, thêm giỏ hàng và vào checkout. Chỉ dashboard admin mới yêu cầu quyền quản trị.
 
 ---
 
 ## Kiểm thử & CI/CD
 
-- PHPUnit được sử dụng cho kiểm thử backend.
-- Test case sử dụng SQLite in-memory để chạy nhanh và độc lập.
-- Một số test nên gọi `withoutVite()` để bỏ qua bước build asset trong môi trường kiểm thử.
-- CI/CD có thể chạy trên **GitHub Actions** để tự động kiểm thử và deploy.
+- Dự án dùng **PHPUnit** cho kiểm thử backend.
+- `config/database.php` đã cấu hình `sqlite` để test nhanh, và repo có thể dùng `SQLite in-memory` trong test suite.
+- Với Inertia/Vite, các test nên dùng `withoutVite()` nơi cần bỏ qua asset build.
+- Khuyến nghị chạy CI bằng **GitHub Actions** để tự động hóa kiểm thử và kiểm tra code.
 
 ---
 
 ## Hướng dẫn cài đặt
 
-1. Clone repository:
-
 ```bash
-git clone https://github.com/your-org/your-repo.git
-cd your-repo
+git clone <repo-url>
+cd laravel-ecommerce
 ```
 
-2. Cài dependencies PHP:
+### 1. Cài dependencies PHP
 
 ```bash
 composer install
 ```
 
-3. Cài dependencies JS:
+### 2. Cài dependencies JS
 
 ```bash
 npm install
 ```
 
-4. Copy file môi trường và tạo app key:
+### 3. Thiết lập môi trường
 
+Linux/macOS:
 ```bash
 cp .env.example .env
+```
+
+Windows PowerShell:
+```powershell
+Copy-Item .env.example .env
+```
+
+```bash
 php artisan key:generate
 ```
 
-5. Cập nhật cấu hình database/Redis/mail trong `.env`.
+### 4. Cấu hình `.env`
 
-6. Chạy migration và seed dữ liệu mẫu:
+Cập nhật các giá trị:
+- `APP_URL`
+- `DB_CONNECTION=mysql`
+- `DB_HOST`
+- `DB_PORT`
+- `DB_DATABASE`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `REDIS_HOST`
+- `REDIS_PASSWORD`
+- `MAIL_MAILER`
+- `MAIL_HOST`
+- `MAIL_PORT`
+- `MAIL_USERNAME`
+- `MAIL_PASSWORD`
+
+### 5. Chạy migration và seed
 
 ```bash
 php artisan migrate --seed
 ```
 
-7. Build assets frontend:
+### 6. Build assets
 
 ```bash
 npm run build
 ```
 
-8. Chạy server local:
+### 7. Chạy server
 
 ```bash
 php artisan serve
 ```
 
-Hoặc chạy đồng thời front-end và backend:
+Hoặc phát triển đồng thời:
 
 ```bash
 npm run dev
@@ -175,7 +201,9 @@ php artisan serve
 
 | Biến | Mô tả |
 |---|---|
-| `DB_CONNECTION` | Loại driver database (mysql) |
+| `APP_NAME` | Tên ứng dụng |
+| `APP_URL` | URL gốc của ứng dụng |
+| `DB_CONNECTION` | Driver database (mysql/sqlite) |
 | `DB_HOST` | Host database |
 | `DB_PORT` | Cổng database |
 | `DB_DATABASE` | Tên database |
@@ -184,26 +212,27 @@ php artisan serve
 | `REDIS_HOST` | Host Redis |
 | `REDIS_PASSWORD` | Mật khẩu Redis |
 | `REDIS_PORT` | Cổng Redis |
-| `MAIL_MAILER` | Driver mail |
+| `MAIL_MAILER` | Driver gửi email |
 | `MAIL_HOST` | SMTP host |
 | `MAIL_PORT` | SMTP port |
-| `MAIL_USERNAME` | Tài khoản gửi mail |
+| `MAIL_USERNAME` | Tên tài khoản mail |
 | `MAIL_PASSWORD` | Mật khẩu mail |
-| `APP_URL` | URL ứng dụng |
 
 ---
 
 ## Các quyết định thiết kế
 
-- Sử dụng **Service class** thay vì đổ hết logic vào controller để dễ bảo trì, tái sử dụng và test.
-- Lưu trữ **dynamic settings** trong database để toàn bộ dashboard có thể thay đổi giao diện và vận hành mà không cần sửa code.
-- Dùng **Inertia** thay vì REST API truyền thống để giữ nguyên route Laravel, tận dụng server-side routing và vẫn có trải nghiệm SPA mượt mà.
-- Tách biệt rõ ràng giữa backend và frontend nhưng vẫn giữ được một luồng dữ liệu nhất quán qua Inertia responses.
+- **Tách Service class** để giữ controller nhẹ, tăng testability và dễ mở rộng.
+- **Tập trung logic checkout, coupon, giỏ hàng** vào `CartService` để tránh trùng lặp.
+- **Dùng Inertia** để giữ route Laravel và vẫn có trải nghiệm SPA mượt mà.
+- **Admin-driven**: mọi module quản trị chính được triển khai qua dashboard, ít hardcode giao diện.
+- **SettingsController** hiện mô phỏng cấu hình admin trong code để chạy nhanh, nhưng kiến trúc vẫn hỗ trợ mở rộng sang lưu DB.
+- **Không để business logic trong view**; toàn bộ xử lý tiền tệ, tồn kho và coupon nằm trong service/controller.
 
 ---
 
 ## Ghi chú
 
-- Dự án này ưu tiên cấu hình động và admin-driven experience.
-- Các test nên dùng SQLite in-memory và `withoutVite()` để chạy gọn nhẹ trong CI.
-- Kiến trúc dự án cho phép mở rộng dễ dàng với các module mới như campaign, flash sale, review và multi-vendor.
+- README này phản ánh dự án `laravel-ecommerce` hiện tại.
+- Test nên dùng `SQLite in-memory` và `withoutVite()` để chạy nhẹ trong CI.
+- Kiến trúc phù hợp mở rộng với các module mới: campaign, flash sale, review, hệ thống thông báo.
