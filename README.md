@@ -120,8 +120,8 @@ Guest vẫn có thể xem sản phẩm, thêm giỏ hàng và vào checkout. Ch�
 ## Hướng dẫn cài đặt
 
 ```bash
-git clone <repo-url>
-cd laravel-ecommerce
+git clone https://github.com/anhlnph58376/datt
+cd datt
 ```
 
 ### 1. Cài dependencies PHP
