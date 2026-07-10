@@ -30,14 +30,15 @@ const submit = () => {
                 alt="Nền xác thực" 
                 class="absolute inset-0 w-full h-full object-cover opacity-60"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+            <div class="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent"></div>
             
             <div class="relative z-10 p-20 flex flex-col justify-between w-full h-full">
                 <!-- Logo -->
                 <Link :href="route('home')">
-                            <img src="/assets/images/logo.png" alt="Logo" class="h-10" />
-                    <!-- Huy hiệu -->
-                    <div class="flex items-center space-x-8 pt-10">
+                    <img src="/assets/images/logo.png" alt="Logo" class="h-10" />
+                </Link>
+                <!-- Huy hiệu -->
+                <div class="flex items-center space-x-8 pt-10">
                         <div class="flex items-center space-x-3">
                             <div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center">
                                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,7 +66,6 @@ const submit = () => {
                     </div>
                 </div>
             </div>
-        </div>
 
         <!-- Bên phải: Container Form (Tương thích hoàn toàn với Login) -->
         <div class="w-full lg:w-1/2 flex items-center justify-center p-10 bg-zinc-950 overflow-y-auto h-screen">
